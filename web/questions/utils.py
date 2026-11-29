@@ -14,7 +14,11 @@ def paginate(objects_list, request, per_page=5):
 
 def paginate_questions(questions, request):
     page = paginate(questions, request, per_page=20)
-    cards = list(page.object_list.prefetch_related("tags"))
+    cards = list(
+        page.object_list.with_user_vote(getattr(request, "user", None))
+        .select_related("author__profile")
+        .prefetch_related("tags")
+    )
     counts = Answer.objects.counts_for_questions([question.pk for question in cards])
     for question in cards:
         question.cnt_ans = counts.get(question.pk, 0)

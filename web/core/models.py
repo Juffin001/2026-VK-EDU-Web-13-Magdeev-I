@@ -1,5 +1,13 @@
-from django.db import models
+from pathlib import Path
+from uuid import uuid4
+
 from django.conf import settings
+from django.db import models
+
+
+def avatar_upload_path(instance, filename):
+    return f"avatars/{uuid4().hex}{Path(filename).suffix.lower()}"
+
 
 class ProfileQuerySet(models.QuerySet):
     def by_rating(self):
@@ -17,7 +25,7 @@ class Profile(models.Model):
     )
     avatar = models.ImageField(
         verbose_name="Аватар",
-        upload_to="avatars/",
+        upload_to=avatar_upload_path,
         blank=True,
     )
     rating = models.IntegerField(

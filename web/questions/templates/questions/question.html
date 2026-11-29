@@ -1,16 +1,12 @@
 {% extends 'questions/layout/base.html' %}
-{% load static %}
+{% load l10n %}
 
 {% block content %}
 <div class="feed-content">
     <div class="main-question">
         <div class="question-card-stats">
-            <img src="{% static 'img/defualt-av.png' %}" alt="аватарка" class="question-card-avatar">
-            <div class="question-card-votes">
-                <button type="button" class="question-card-vote-btn" aria-label="Голос за">▲</button>
-                <span class="question-card-vote-count">{{ question.votes }}</span>
-                <button type="button" class="question-card-vote-btn" aria-label="Голос против">▼</button>
-            </div>
+            {% include 'questions/partials/author_avatar.html' with author=question.author avatar_class='question-card-avatar' only %}
+            {% include 'questions/partials/votes.html' with post=question prefix='question-card' vote_route='questions:question_vote' user=request.user only %}
         </div>
         <div class="question-card-body">
             <h3 class="question-card-title">
@@ -32,36 +28,26 @@
         </div>
     </div>
     <div class="answers">
-        <div class="answers-list">
+        <div class="answers-list" {% if request.user.is_authenticated and request.user.pk == question.author_id %}data-correct-url="{% url 'questions:correct_answer' question.pk %}"{% endif %}>
             {% for answer in page_obj %}
-                {% if answer.is_correct %}
-                <div class="answer-card answer-card-correct">
-                {% else %}
-                <div class="answer-card">
-                {% endif %}
+                <div class="answer-card{% if answer.is_correct %} answer-card-correct{% endif %}"
+                     id="answer-{{ answer.pk|unlocalize }}" data-answer-id="{{ answer.pk|unlocalize }}">
                     <div class="answer-card-stats">
-                        <img src="{% static 'img/defualt-av.png' %}" alt="Аватарка пользователя" class="answer-card-avatar">
-                        <div class="answer-card-votes">
-                            <button type="button" class="answer-card-vote" aria-label="Голос за">▲</button>
-                            <span class="answer-card-vote-count">{{ answer.votes }}</span>
-                            <button type="button" class="answer-card-vote" aria-label="Голос против">▼</button>
-                        </div>
+                        {% include 'questions/partials/author_avatar.html' with author=answer.author avatar_class='answer-card-avatar' only %}
+                        {% include 'questions/partials/votes.html' with post=answer prefix='answer-card' vote_route='questions:answer_vote' user=request.user only %}
                     </div>
 
                     <div class="answer-card-body">
                         <p class="answer-card-text">
                             {{ answer.text }}
                         </p>
-                        {% if answer.is_correct %}
-                        <div class="answer-card-correct">
-                            <input type="checkbox" checked>
-                            <span>Correct!</span>
-                        </div>
+                        {% if request.user.is_authenticated and request.user.pk == question.author_id %}
+                            <label class="correct-control">
+                                <input type="checkbox" data-select-correct {% if answer.is_correct %}checked{% endif %}>
+                                Правильный ответ
+                            </label>
                         {% else %}
-                        <div class="answer-card-incorrect">
-                            <input type="checkbox">
-                            <span>Correct!</span>
-                        </div>
+                            <span class="correct-label" data-correct-label {% if not answer.is_correct %}hidden{% endif %}>✓ Правильный ответ</span>
                         {% endif %}
                     </div>
                 </div>
@@ -70,10 +56,18 @@
             {% endfor %}
         </div>
 
-        <div class="answer-form">
-            <textarea class="answer-form-input" placeholder="Введите свой ответ..." rows="6"></textarea>
-            <button type="button" class="btn btn-primary answer-form-submit">Ответить</button>
-        </div>
+        {% if request.user.is_authenticated %}
+            <form class="answer-form" method="post">
+                {% csrf_token %}
+                {{ answer_form.non_field_errors }}
+                <label for="{{ answer_form.text.id_for_label }}">Ваш ответ</label>
+                {{ answer_form.text }}
+                {{ answer_form.text.errors }}
+                <button type="submit" class="btn-solid theme-success answer-form-submit">Ответить</button>
+            </form>
+        {% else %}
+            <p class="answer-form"><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">Войдите, чтобы ответить</a></p>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

@@ -5,6 +5,16 @@ from django.urls import reverse
 
 User = auth.get_user_model()
 
+ANSWERS_PER_PAGE = 30
+
+
+def _with_user_vote(queryset, user, like_model, post_field):
+    if user is None or not user.is_authenticated:
+        return queryset
+    vote = like_model.objects.filter(user=user, **{post_field: models.OuterRef("pk")})
+    return queryset.annotate(my_vote=models.Subquery(vote.values("value")[:1]))
+
+
 class DefaultModel(models.Model):
     is_active = models.BooleanField(default=True, verbose_name="Активен")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата создания")
@@ -14,6 +24,9 @@ class DefaultModel(models.Model):
         abstract = True
 
 class QuestionQuerySet(models.QuerySet):
+    def with_user_vote(self, user):
+        return _with_user_vote(self, user, QuestionLike, "question_id")
+
     def new(self):
         return self.order_by("-created_at", "-pk")
 
@@ -64,6 +77,9 @@ class Tag(DefaultModel):
         return reverse("questions:tag", kwargs={"tag_text": self.text})
 
 class AnswerQuerySet(models.QuerySet):
+    def with_user_vote(self, user):
+        return _with_user_vote(self, user, AnswerLike, "answer_id")
+
     def counts_for_questions(self, question_ids):
         return dict(
             self.filter(question_id__in=question_ids)
@@ -92,6 +108,20 @@ class Answer(DefaultModel):
 
     def __str__(self):
         return f"Ответ: {self.text[:80]}"
+
+    def get_absolute_url(self):
+        # Порядок совпадает с for_question: рейтинг, дата, затем id по убыванию.
+        ahead = Answer.objects.filter(question_id=self.question_id).filter(
+            models.Q(votes__gt=self.votes)
+            | models.Q(votes=self.votes, created_at__gt=self.created_at)
+            | models.Q(votes=self.votes, created_at=self.created_at, pk__gt=self.pk)
+        ).count()
+        return reverse(
+            "questions:question",
+            kwargs={"pk": self.question_id},
+            query={"page": ahead // ANSWERS_PER_PAGE + 1},
+            fragment=f"answer-{self.pk}",
+        )
 
 class QuestionLike(DefaultModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="Пользователь", on_delete=models.CASCADE,related_name="questionlikes")

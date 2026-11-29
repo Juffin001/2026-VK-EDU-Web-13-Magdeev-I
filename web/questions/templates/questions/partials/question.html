@@ -1,12 +1,7 @@
-{% load static %}
 <div class="question-card">
     <div class="question-card-stats">
-        <img src="{% static 'img/defualt-av.png' %}" alt="аватарка" class="question-card-avatar">
-        <div class="question-card-votes">
-            <button type="button" class="question-card-vote-btn" aria-label="Голос за">▲</button>
-            <span class="question-card-vote-count">{{ question.votes }}</span>
-            <button type="button" class="question-card-vote-btn" aria-label="Голос против">▼</button>
-        </div>
+        {% include 'questions/partials/author_avatar.html' with author=question.author avatar_class='question-card-avatar' only %}
+        {% include 'questions/partials/votes.html' with post=question prefix='question-card' vote_route='questions:question_vote' user=request.user only %}
     </div>
     <div class="question-card-body">
         <h3 class="question-card-title">

@@ -143,3 +143,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = "core:login"
+LOGIN_REDIRECT_URL = "questions:index"
+CSRF_FAILURE_VIEW = "questions.interactions.csrf_failure"

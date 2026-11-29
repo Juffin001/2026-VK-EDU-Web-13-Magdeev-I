@@ -1,5 +1,6 @@
 from django.urls import path
-from . import views
+from . import interactions, views
+from .models import Answer, Question
 
 app_name = 'questions'
 
@@ -8,5 +9,8 @@ urlpatterns = [
     path('hot/', views.hot, name='hot'),
     path('ask/', views.ask, name='ask'),
     path("question/<int:pk>/", views.question, name="question"),
+    path("question/<int:pk>/vote/", interactions.vote, {"model": Question}, name="question_vote"),
+    path("answer/<int:pk>/vote/", interactions.vote, {"model": Answer}, name="answer_vote"),
+    path("question/<int:pk>/correct-answer/", interactions.correct_answer, name="correct_answer"),
     path('tag/<path:tag_text>/', views.tag, name='tag'),
 ]

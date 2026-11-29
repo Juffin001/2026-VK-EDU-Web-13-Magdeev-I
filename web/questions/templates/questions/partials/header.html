@@ -4,20 +4,31 @@
         <a href="{% url 'questions:index' %}" class="header-logo">AskAskTask</a>
         <input type="search" class="search" placeholder="Поиск...">
         <button type="button" class="btn-solid theme-success" disabled>Искать</button>
-        {% if request.session.is_auth %}
+        {% if request.user.is_authenticated %}
         <div class="user-header user-header-auth">
-            <img src="{% static 'img/jack_face.png' %}" alt="Аватар Пользователя" class="user-avatar">
+            {% with avatar=request.user.profile.avatar %}
+                {% if avatar %}
+                    <img src="{{ avatar.url }}" alt="Аватар пользователя" class="user-avatar">
+                {% else %}
+                    <img src="{% static 'img/defualt-av.png' %}" alt="Аватар по умолчанию" class="user-avatar">
+                {% endif %}
+            {% endwith %}
             <div class="user-info">
-                <a href="{% url 'core:profile' %}" class="user-name">Джек Скеллингтон</a>
+                <a href="{% url 'core:profile' %}" class="user-name">{{ request.user.first_name|default:request.user.username }}</a>
                 <div class="user-actions">
                     <a href="{% url 'core:profile' %}" class="hero-link">Настройки</a>
-                    <a href="{% url 'core:logout' %}" class="header-button-log">Выйти из аккаунта</a>
+                    <form method="post" action="{% url 'core:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="header-button-log">Выйти из аккаунта</button>
+                    </form>
                 </div>
             </div>
         </div>
         {% else %}
         <div class="user-header user-header-unauth">
-            <a href="{% url 'core:login' %}" class="header-link">Войти</a>
+            {% url 'core:login' as login_url %}
+            <a href="{{ login_url }}{% if request.path != login_url %}?next={{ request.get_full_path|urlencode }}{% endif %}" class="header-link">Войти</a>
             <a href="{% url 'core:signup' %}" class="header-link">Регистрация</a>
         </div>
         {% endif %}

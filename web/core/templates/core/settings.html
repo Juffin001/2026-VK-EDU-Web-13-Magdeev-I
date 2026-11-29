@@ -1,39 +1,45 @@
 {% extends 'questions/layout/base.html' %}
 {% load static %}
+
 {% block content %}
-<section class="hero">
-    <form class="settings-form" action="#" method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="settings-row">
-            <label for="login" class="settings-label">Логин</label>
-            <input type="text" id="login" name="login" class="settings-input" value="Jack_Skelly">
-        </div>
-        <div class="settings-row">
-            <label for="email" class="settings-label">Email</label>
-            <input type="email" id="email" name="email" class="settings-input" value="abracadabra@mail.ru">
-        </div>
+<form class="settings-form login-form"
+      action="{% url 'core:profile' %}"
+      method="post"
+      enctype="multipart/form-data">
+    {% csrf_token %}
 
-        <div class="settings-row">
-            <label for="nickname" class="settings-label">Имя</label>
-            <input type="text" id="nickname" name="nickname" class="settings-input" value="Джэк Скеллингтон">
-        </div>
+    {% if form.non_field_errors %}
+        <div class="login-alert" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-        <div class="settings-row settings-row-avatar">
-            <span class="settings-label">Загрузить фото</span>
-            <div class="settings-avatar-block">
-                <img src="{% static 'img/jack_face.png' %}" alt="Аватар" class="settings-avatar-preview">
-                
-                <div class="settings-file-input">
-                    <input type="file" id="avatar" name="avatar" class="visually-hidden">
-                    
-                    <label for="avatar" class="settings-file-label">jack_face.png</label>
-                    <label for="avatar" class="btn-solid theme-success">выбрать</label>
-                </div>
+    <div class="settings-row">
+        <span class="settings-label">Логин</span>
+        <span>{{ request.user.username }}</span>
+    </div>
+
+    {% for field in form %}
+        <div class="settings-row">
+            <label for="{{ field.id_for_label }}" class="settings-label">
+                {{ field.label }}
+            </label>
+
+            <div class="login-field">
+                {% if field.name == "avatar" %}
+                    {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}"
+                             alt="Текущий аватар" class="settings-avatar-preview">
+                    {% else %}
+                        <img src="{% static 'img/defualt-av.png' %}"
+                             alt="Аватар по умолчанию" class="settings-avatar-preview">
+                    {% endif %}
+                {% endif %}
+
+                {{ field }}
+                {{ field.errors }}
             </div>
         </div>
+    {% endfor %}
 
-        <button type="submit" class="btn-solid theme-success">Сохранить</button>
-
-    </form>
-</section>
+    <button type="submit" class="btn-solid theme-success">Сохранить</button>
+</form>
 {% endblock %}

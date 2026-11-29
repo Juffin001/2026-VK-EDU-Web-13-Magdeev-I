@@ -1,0 +1,9 @@
+<div class="{{ prefix }}-votes" data-vote-url="{% url vote_route post.pk %}" data-my-vote="{{ post.my_vote|default:0 }}">
+    <button type="button" class="{{ prefix }}-vote" data-vote="1" aria-label="Голос за"
+            aria-pressed="{% if post.my_vote == 1 %}true{% else %}false{% endif %}"
+            {% if not user.is_authenticated %}disabled title="Войдите, чтобы проголосовать"{% endif %}>▲</button>
+    <span class="{{ prefix }}-vote-count" data-rating aria-live="polite">{{ post.votes }}</span>
+    <button type="button" class="{{ prefix }}-vote" data-vote="-1" aria-label="Голос против"
+            aria-pressed="{% if post.my_vote == -1 %}true{% else %}false{% endif %}"
+            {% if not user.is_authenticated %}disabled title="Войдите, чтобы проголосовать"{% endif %}>▼</button>
+</div>
