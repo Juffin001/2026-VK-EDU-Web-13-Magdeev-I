@@ -1,0 +1,73 @@
+{% extends 'questions/layout/base.html' %}
+{% load l10n %}
+
+{% block content %}
+<div class="feed-content">
+    <div class="main-question">
+        <div class="question-card-stats">
+            {% include 'questions/partials/author_avatar.html' with author=question.author avatar_class='question-card-avatar' only %}
+            {% include 'questions/partials/votes.html' with post=question prefix='question-card' vote_route='questions:question_vote' user=request.user only %}
+        </div>
+        <div class="question-card-body">
+            <h3 class="question-card-title">
+                <a href="{{ question.get_absolute_url }}">{{ question.title }}</a>
+            </h3>
+            <p class="question-card-text">
+                {{ question.text }}
+            </p>
+            <div class="question-card-meta">
+                <a href="{{ question.get_absolute_url }}" class="question-card-answers">ответ ({{ page_obj.paginator.count }})</a>
+
+                <div class="question-card-tags">
+                    <span class="question-card-tags-label">Тэги:</span>
+                    {% for tag in question.tags.all %}
+                    <a href="{{ tag.get_absolute_url }}" class="tag">{{ tag.text }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="answers">
+        <div class="answers-list" {% if request.user.is_authenticated and request.user.pk == question.author_id %}data-correct-url="{% url 'questions:correct_answer' question.pk %}"{% endif %}>
+            {% for answer in page_obj %}
+                <div class="answer-card{% if answer.is_correct %} answer-card-correct{% endif %}"
+                     id="answer-{{ answer.pk|unlocalize }}" data-answer-id="{{ answer.pk|unlocalize }}">
+                    <div class="answer-card-stats">
+                        {% include 'questions/partials/author_avatar.html' with author=answer.author avatar_class='answer-card-avatar' only %}
+                        {% include 'questions/partials/votes.html' with post=answer prefix='answer-card' vote_route='questions:answer_vote' user=request.user only %}
+                    </div>
+
+                    <div class="answer-card-body">
+                        <p class="answer-card-text">
+                            {{ answer.text }}
+                        </p>
+                        {% if request.user.is_authenticated and request.user.pk == question.author_id %}
+                            <label class="correct-control">
+                                <input type="checkbox" data-select-correct {% if answer.is_correct %}checked{% endif %}>
+                                Правильный ответ
+                            </label>
+                        {% else %}
+                            <span class="correct-label" data-correct-label {% if not answer.is_correct %}hidden{% endif %}>✓ Правильный ответ</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p>На этот вопрос пока нет ответов.</p>
+            {% endfor %}
+        </div>
+
+        {% if request.user.is_authenticated %}
+            <form class="answer-form" method="post">
+                {% csrf_token %}
+                {{ answer_form.non_field_errors }}
+                <label for="{{ answer_form.text.id_for_label }}">Ваш ответ</label>
+                {{ answer_form.text }}
+                {{ answer_form.text.errors }}
+                <button type="submit" class="btn-solid theme-success answer-form-submit">Ответить</button>
+            </form>
+        {% else %}
+            <p class="answer-form"><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">Войдите, чтобы ответить</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

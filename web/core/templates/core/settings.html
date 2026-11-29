@@ -1,0 +1,45 @@
+{% extends 'questions/layout/base.html' %}
+{% load static %}
+
+{% block content %}
+<form class="settings-form login-form"
+      action="{% url 'core:profile' %}"
+      method="post"
+      enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="login-alert" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="settings-row">
+        <span class="settings-label">Логин</span>
+        <span>{{ request.user.username }}</span>
+    </div>
+
+    {% for field in form %}
+        <div class="settings-row">
+            <label for="{{ field.id_for_label }}" class="settings-label">
+                {{ field.label }}
+            </label>
+
+            <div class="login-field">
+                {% if field.name == "avatar" %}
+                    {% if request.user.profile.avatar %}
+                        <img src="{{ request.user.profile.avatar.url }}"
+                             alt="Текущий аватар" class="settings-avatar-preview">
+                    {% else %}
+                        <img src="{% static 'img/defualt-av.png' %}"
+                             alt="Аватар по умолчанию" class="settings-avatar-preview">
+                    {% endif %}
+                {% endif %}
+
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn-solid theme-success">Сохранить</button>
+</form>
+{% endblock %}
