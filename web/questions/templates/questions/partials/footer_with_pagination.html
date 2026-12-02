@@ -4,7 +4,7 @@
                 <ul class="pagination-list">
                     {% if page_obj.has_previous %}
                         <li>
-                            <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">&laquo;</a>
+                            <a href="{% querystring page=page_obj.previous_page_number %}" class="pagination-link">&laquo;</a>
                         </li>
                     {% endif %}
                     {% for num in page_obj.paginator.page_range %}
@@ -14,7 +14,7 @@
                             </li>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
                             <li>
-                                <a href="?page={{ num }}" class="pagination-link">{{ num }}</a>
+                                <a href="{% querystring page=num %}" class="pagination-link">{{ num }}</a>
                             </li>
                         {% endif %}
                     {% endfor %}

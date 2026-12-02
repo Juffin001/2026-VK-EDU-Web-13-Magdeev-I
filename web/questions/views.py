@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from .utils import paginate
 
+ALL_TAGS = [{'id': j, 'text': f'тег {j}'} for j in range(10)]
+
 QUESTION_LIST = [
     {
         'id': i,
@@ -8,7 +10,7 @@ QUESTION_LIST = [
         'text': f'Text {i}' * 10,
         'votes': f'{i+1}',
         'cnt_ans': f'{i+2}',
-        'tags': [{'id': j, 'text': f'тег {j}'} for j in range(3)],
+        'tags': [ALL_TAGS[(i + offset) % len(ALL_TAGS)] for offset in range(3)],
         'answers': [{'id': j, 'text': f'ответ на вопрос {i} номер {j}', 'is_correct': 0, 'votes': f'{j + 3}'} for j in range(5)]
     }
     for i in range(100)
@@ -17,7 +19,6 @@ QUESTION_LIST = [
 for i in QUESTION_LIST:
     i['answers'][0]['is_correct'] = 1
 
-ALL_TAGS = [{'id': j, 'text': f'тег {j}'} for j in range(10)]
 BEST_USERS = [{'id': j, 'text': f'пользователь {j}'} for j in range(10)]
 
 def index(request):
@@ -56,13 +57,13 @@ def question(request):
     })
 
 def tag(request):
-    page = paginate(QUESTION_LIST[::4], request, per_page=5)
-    tag_id = request.GET.get('id')
-
-    if tag_id and tag_id.isdigit():
-        tag_data = next((q for q in ALL_TAGS if q['id'] == int(tag_id)), None)
-    else:
-        tag_data = None
+    try:
+        tag_id = int(request.GET.get('id', ''))
+    except ValueError:
+        tag_id = None
+    tag_data = next((tag for tag in ALL_TAGS if tag['id'] == tag_id), None)
+    questions = [question for question in QUESTION_LIST if tag_data in question['tags']]
+    page = paginate(questions, request, per_page=5)
     return render(request, 'questions/tag.html', {
         'questions': page,
         'page_obj': page,

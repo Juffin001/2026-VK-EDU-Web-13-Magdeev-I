@@ -5,6 +5,12 @@
 <div class="all_questions">
 {% for question in questions %}
     {% include 'questions/partials/question.html' with question=question %}
+{% empty %}
+    {% if tag %}
+        <p>Вопросов с этим тегом пока нет.</p>
+    {% else %}
+        <p>Выберите тег в боковой панели.</p>
+    {% endif %}
 {% endfor %}
 </div>
 {% endblock %}

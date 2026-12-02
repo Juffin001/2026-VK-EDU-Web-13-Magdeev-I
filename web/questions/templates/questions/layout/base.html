@@ -29,7 +29,7 @@
                 <a href="{% url 'questions:hot' %}" class="hero-title">Популярные вопросы</a>
                 <a href="{% url 'questions:index' %}" class="hero-link">Новые вопросы</a>
                 {% elif request.resolver_match.url_name == 'tag' %}
-                <a href="{% url 'questions:tag' %}" class="hero-title">Вопросы по тегу {{tag.text}}</a>
+                <h1 class="hero-title">Вопросы по тегу {{ tag.text }}</h1>
                 {% elif request.resolver_match.url_name == 'ask' %}
                 <h1 class="hero-title">Задать свой вопрос</h1>
                 {% elif request.resolver_match.url_name == 'profile' %}

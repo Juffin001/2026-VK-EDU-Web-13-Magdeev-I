@@ -25,7 +25,7 @@
                 <div class="question-card-tags">
                     <span class="question-card-tags-label">Тэги:</span>
                     {% for tag in question.tags %}
-                    <a href="#" class="tag">{{ tag.text }}</a>
+                    <a href="{% url 'questions:tag' %}?id={{ tag.id }}" class="tag">{{ tag.text }}</a>
                     {% endfor %}
                 </div>
             </div>
