@@ -1,0 +1,24 @@
+<div class="question-card">
+    <div class="question-card-stats">
+        {% include 'questions/partials/author_avatar.html' with author=question.author avatar_class='question-card-avatar' only %}
+        {% include 'questions/partials/votes.html' with post=question prefix='question-card' vote_route='questions:question_vote' user=request.user only %}
+    </div>
+    <div class="question-card-body">
+        <h3 class="question-card-title">
+            <a href="{{ question.get_absolute_url }}">{{ question.title }}</a>
+        </h3>
+        <p class="question-card-text">
+            {{ question.text }}
+        </p>
+        <div class="question-card-meta">
+            <a href="{{ question.get_absolute_url }}" class="question-card-answers">ответ ({{ question.cnt_ans }})</a>
+
+            <div class="question-card-tags">
+                <span class="question-card-tags-label">Тэги:</span>
+                {% for tag in card_tags %}
+                <a href="{{ tag.get_absolute_url }}" class="tag">{{ tag.text }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

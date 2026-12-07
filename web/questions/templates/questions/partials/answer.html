@@ -1,0 +1,32 @@
+{% load l10n %}
+
+<div class="answer-card{% if answer.is_correct %} answer-card-correct{% endif %}"
+     id="answer-{{ answer.pk|unlocalize }}"
+     data-answer-id="{{ answer.pk|unlocalize }}">
+
+    <div class="answer-card-stats">
+        {% include 'questions/partials/author_avatar.html' with author=answer.author avatar_class='answer-card-avatar' only %}
+        {% include 'questions/partials/votes.html' with post=answer prefix='answer-card' vote_route='questions:answer_vote' user=request.user only %}
+    </div>
+
+    <div class="answer-card-body">
+        <p class="answer-card-text">
+            {{ answer.text }}
+        </p>
+
+        {% if request.user.is_authenticated and request.user.pk == question.author_id %}
+            <label class="correct-control">
+                <input type="checkbox"
+                       data-select-correct
+                       {% if answer.is_correct %}checked{% endif %}>
+                Правильный ответ
+            </label>
+        {% else %}
+            <span class="correct-label"
+                  data-correct-label
+                  {% if not answer.is_correct %}hidden{% endif %}>
+                ✓ Правильный ответ
+            </span>
+        {% endif %}
+    </div>
+</div>
