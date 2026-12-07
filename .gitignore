@@ -78,3 +78,5 @@ build/
 
 /web/media/
 /web/staticfiles/
+
+/web/uploads/
