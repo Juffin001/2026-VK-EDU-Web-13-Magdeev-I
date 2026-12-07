@@ -1,57 +1,6 @@
+
 Меня зовут Магдеев Ильяз, я из группы ИУ6-35Б, в технопарке WEB-13.  
 Мой профиль в vk education: https://education.vk.company/profile/i.magdeev/
-
-[Как запустить сайт](#как-запустить-сайт) · [ДЗ3](#дз3-база-данных) · [ДЗ4](#дз4-регистрация-и-публикации)
-
-## Как запустить сайт
-
-Для запуска нужен Docker с поддержкой Compose. Все команды выполняются из каталога с `docker-compose.yml`.
-
-При первом запуске файл `.env.docker` создаётся из шаблона командой `cp .env.example .env.docker`. В нём нужно задать секретный ключ Django (`SECRET_KEY`) и пароль PostgreSQL (`DB_PASSWORD`). Внутри Docker база доступна по адресу `db:5432` — он уже указан в шаблоне.
-
-Первая команда запускает контейнеры Django и PostgreSQL, вторая применяет миграции.
-
-```sh
-docker compose --env-file .env.docker up -d --build
-docker compose --env-file .env.docker exec web python manage.py migrate
-```
-
-После миграций сайт доступен по адресу [http://127.0.0.1:8000/](http://127.0.0.1:8000/). При первом запуске лента пуста. Тестовые вопросы добавляются командой `fill_db` из раздела ДЗ3. Данные PostgreSQL хранятся в томе `postgres_data`.
-
-Для входа в [панель администрирования](http://127.0.0.1:8000/admin/) нужна учётная запись администратора. Она создаётся командой `createsuperuser`, которая запрашивает имя и пароль в терминале.
-
-```sh
-docker compose --env-file .env.docker exec web python manage.py createsuperuser
-```
-
-Для запуска через nginx используется профиль `proxy`. В этом режиме сайт доступен по адресу [http://127.0.0.1:8080/](http://127.0.0.1:8080/), а загруженные аватары отдаёт nginx по пути `/media/`.
-
-```sh
-docker compose --env-file .env.docker --profile proxy up -d
-```
-
-### Тесты
-
-```sh
-docker compose --env-file .env.docker exec web python manage.py test core questions
-```
-
-Тесты проверяют пагинацию и счётчики, регистрацию и профиль, публикацию вопросов и ответов, голосование и выбор правильного ответа. Django запускает их в отдельной тестовой базе.
-
-### Локальный запуск без контейнера Django
-
-Для локального запуска Django требуется Python 3.14. PostgreSQL по-прежнему работает в Docker. При первом запуске файл `.env.local` создаётся командой `cp .env.docker .env.local`. В нём нужно указать `DB_HOST=127.0.0.1` и `DB_PORT=5433`. Имя базы, пользователь и пароль остаются такими же, как в `.env.docker`.
-
-```sh
-docker compose --env-file .env.docker up -d db
-python3.14 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python web/manage.py migrate
-python web/manage.py runserver
-```
-
-Если порт 8000 занят, команда `python web/manage.py runserver 8001` запускает сайт на [порту 8001](http://127.0.0.1:8001/). Для наполнения базы и запуска тестов из виртуального окружения используются команды `python web/manage.py fill_db 2` и `python web/manage.py test core questions`.
 
 ## ДЗ1. Статический прототип
 
