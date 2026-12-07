@@ -866,3 +866,104 @@ button[data-vote][aria-pressed="true"] {
     flex-direction: column;
     gap: 0.5rem;
 }
+
+
+
+
+.live-answers {
+    margin-bottom: 1.5rem;
+}
+
+/* Поиск в шапке */
+
+.header-row {
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.header-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 24rem;
+    max-width: 36rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.header-search .search {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.75rem;
+    color: var(--color-dark-brown);
+    background-color: #fff;
+}
+
+.header-search .search-submit {
+    flex-shrink: 0;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--color-light-green);
+    border-radius: 0.5rem;
+    background-color: var(--color-light-green);
+    color: #fff;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.header-search .search-submit:hover {
+    background-color: var(--color-dark-green);
+    border-color: var(--color-dark-green);
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    right: 0;
+    z-index: 110;
+    max-height: 22rem;
+    overflow-y: auto;
+    background-color: #fff;
+    border: 1px solid var(--color-dark-brown);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 12%);
+}
+
+.search-results[hidden] {
+    display: none;
+}
+
+.search-status {
+    margin: 0;
+    padding: 0.65rem 0.8rem;
+    color: var(--color-dark-brown);
+    background-color: var(--color-ultralight-vanilla);
+}
+
+.search-results-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-result-link {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    color: var(--color-dark-brown);
+    overflow-wrap: anywhere;
+}
+
+.search-result-link:hover,
+.search-result-link:focus-visible {
+    color: var(--color-dark-brown);
+    background-color: var(--color-ultralight-vanilla);
+}
+
+@media (max-width: 48rem) {
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+}

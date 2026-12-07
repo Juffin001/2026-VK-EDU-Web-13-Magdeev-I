@@ -57,3 +57,11 @@ class AnswerForm(forms.ModelForm):
         self.instance.author = author
         self.instance.question = question
         return super().save()
+
+class SearchForm(forms.Form):
+    q = forms.CharField(
+        label="Поиск",
+        required=False,
+        max_length=200,
+        strip=True,
+    )

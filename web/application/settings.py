@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 from dotenv import load_dotenv
 
 
@@ -12,6 +13,7 @@ if not RUN_IN_DOCKER:
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+TESTING = "test" in sys.argv
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -34,6 +36,7 @@ INSTALLED_APPS = [
 
     'core',
     'questions',
+    'django.contrib.postgres',
 ]
 
 MIDDLEWARE = [
@@ -46,7 +49,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-if DEBUG:
+if DEBUG and not TESTING:
     INSTALLED_APPS.append("debug_toolbar")
     MIDDLEWARE.insert(1, "debug_toolbar.middleware.DebugToolbarMiddleware")
     INTERNAL_IPS = ["127.0.0.1", "::1"]
@@ -139,11 +142,81 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.environ["SMTP_HOST"],
+            "port": int(os.getenv("SMTP_PORT", "1025")),
+            "username": os.getenv("SMTP_USER", ""),
+            "password": os.getenv("SMTP_PASSWORD", ""),
+            "use_tls": os.getenv("SMTP_USE_TLS", "False").lower() == "true",
+            "use_ssl": os.getenv("SMTP_USE_SSL", "False").lower() == "true",
+            "timeout": int(os.getenv("SMTP_TIMEOUT", "10")),
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
+SITE_URL = os.environ["SITE_URL"].rstrip("/")
 
 LOGIN_URL = "core:login"
 LOGIN_REDIRECT_URL = "questions:index"
 CSRF_FAILURE_VIEW = "questions.interactions.csrf_failure"
+
+REDIS_HOST = os.environ["REDIS_HOST"]
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+
+REDIS_CACHE_DB = int(os.getenv("REDIS_CACHE_DB", "0"))
+REDIS_BROKER_DB = int(os.getenv("REDIS_BROKER_DB", "1"))
+REDIS_BEAT_DB = int(os.getenv("REDIS_BEAT_DB", "2"))
+REDIS_RESULT_DB = int(os.getenv("REDIS_RESULT_DB", "3"))
+
+REDIS_BASE_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": f"{REDIS_BASE_URL}/{REDIS_CACHE_DB}",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+        "TIMEOUT": 600,
+    },
+}
+
+if TESTING:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "askasktask-tests",
+        },
+    }
+
+CELERY_BROKER_URL = f"{REDIS_BASE_URL}/{REDIS_BROKER_DB}"
+CELERY_RESULT_BACKEND = f"{REDIS_BASE_URL}/{REDIS_RESULT_DB}"
+
+CELERY_BEAT_SCHEDULER = "redbeat.RedBeatScheduler"
+CELERY_REDBEAT_REDIS_URL = f"{REDIS_BASE_URL}/{REDIS_BEAT_DB}"
+
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_RESULT_EXPIRES = 3600
+
+CELERY_BEAT_SCHEDULE = {
+    "refresh-popular-tags-every-5-minutes": {
+        "task": "questions.tasks.refresh_popular_tags",
+        "schedule": 300.0,
+    },
+    "refresh-best-users-every-5-minutes": {
+        "task": "questions.tasks.refresh_best_users",
+        "schedule": 300.0,
+    },
+}
+
+CENTRIFUGO_API_URL = os.environ["CENTRIFUGO_API_URL"]
+CENTRIFUGO_WS_URL = os.environ["CENTRIFUGO_WS_URL"]
+CENTRIFUGO_TOKEN_SECRET = os.environ["CENTRIFUGO_TOKEN_SECRET"]
+CENTRIFUGO_API_KEY = os.environ["CENTRIFUGO_API_KEY"]
+CENTRIFUGO_TOKEN_TTL = 300

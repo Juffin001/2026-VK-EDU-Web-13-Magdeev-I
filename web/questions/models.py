@@ -2,6 +2,8 @@ from django.db import models
 from django.contrib import auth
 from django.conf import settings
 from django.urls import reverse
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVector
 
 User = auth.get_user_model()
 
@@ -47,6 +49,7 @@ class Question(DefaultModel):
     class Meta:
         verbose_name = "Вопрос"
         verbose_name_plural = "Вопросы"
+        indexes = [GinIndex(SearchVector("title", "text", config="russian"),name="question_search_gin",)]
     def __str__(self):
         return f"Заголовок вопроса: {self.title}"
     def get_absolute_url(self):

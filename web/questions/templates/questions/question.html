@@ -1,5 +1,5 @@
 {% extends 'questions/layout/base.html' %}
-{% load l10n %}
+{% load static l10n %}
 
 {% block content %}
 <div class="feed-content">
@@ -16,7 +16,9 @@
                 {{ question.text }}
             </p>
             <div class="question-card-meta">
-                <a href="{{ question.get_absolute_url }}" class="question-card-answers">ответ ({{ page_obj.paginator.count }})</a>
+                <a href="{{ question.get_absolute_url }}" class="question-card-answers">
+                    ответ (<span id="answers-count">{{ page_obj.paginator.count }}</span>)
+                </a>
 
                 <div class="question-card-tags">
                     <span class="question-card-tags-label">Тэги:</span>
@@ -27,47 +29,56 @@
             </div>
         </div>
     </div>
-    <div class="answers">
-        <div class="answers-list" {% if request.user.is_authenticated and request.user.pk == question.author_id %}data-correct-url="{% url 'questions:correct_answer' question.pk %}"{% endif %}>
-            {% for answer in page_obj %}
-                <div class="answer-card{% if answer.is_correct %} answer-card-correct{% endif %}"
-                     id="answer-{{ answer.pk|unlocalize }}" data-answer-id="{{ answer.pk|unlocalize }}">
-                    <div class="answer-card-stats">
-                        {% include 'questions/partials/author_avatar.html' with author=answer.author avatar_class='answer-card-avatar' only %}
-                        {% include 'questions/partials/votes.html' with post=answer prefix='answer-card' vote_route='questions:answer_vote' user=request.user only %}
-                    </div>
+        <div class="answers"
+            id="answers-root"
+            {% if request.user.is_authenticated and request.user.pk == question.author_id %}
+                data-correct-url="{% url 'questions:correct_answer' question.pk %}"
+            {% endif %}>
 
-                    <div class="answer-card-body">
-                        <p class="answer-card-text">
-                            {{ answer.text }}
-                        </p>
-                        {% if request.user.is_authenticated and request.user.pk == question.author_id %}
-                            <label class="correct-control">
-                                <input type="checkbox" data-select-correct {% if answer.is_correct %}checked{% endif %}>
-                                Правильный ответ
-                            </label>
-                        {% else %}
-                            <span class="correct-label" data-correct-label {% if not answer.is_correct %}hidden{% endif %}>✓ Правильный ответ</span>
-                        {% endif %}
-                    </div>
-                </div>
-            {% empty %}
-                <p>На этот вопрос пока нет ответов.</p>
-            {% endfor %}
+            <section class="live-answers" id="live-answers" hidden>
+                <h3 class="answers-title">Новые ответы</h3>
+
+                <div class="answers-list" id="live-answers-list"></div>
+            </section>
+
+            <div class="answers-list" id="answers-list">
+                {% for answer in page_obj %}
+                    {% include "questions/partials/answer.html" with answer=answer question=question %}
+                {% empty %}
+                    <p id="answers-empty">На этот вопрос пока нет ответов.</p>
+                {% endfor %}
+            </div>
+
+            {% if request.user.is_authenticated %}
+                <form class="answer-form" method="post">
+                    {% csrf_token %}
+
+                    {{ answer_form.non_field_errors }}
+
+                    <label for="{{ answer_form.text.id_for_label }}">
+                        Ваш ответ
+                    </label>
+
+                    {{ answer_form.text }}
+                    {{ answer_form.text.errors }}
+
+                    <button type="submit"
+                            class="btn-solid theme-success answer-form-submit">
+                        Ответить
+                    </button>
+                </form>
+            {% else %}
+                <p class="answer-form">
+                    <a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">
+                        Войдите, чтобы ответить
+                    </a>
+                </p>
+            {% endif %}
         </div>
-
-        {% if request.user.is_authenticated %}
-            <form class="answer-form" method="post">
-                {% csrf_token %}
-                {{ answer_form.non_field_errors }}
-                <label for="{{ answer_form.text.id_for_label }}">Ваш ответ</label>
-                {{ answer_form.text }}
-                {{ answer_form.text.errors }}
-                <button type="submit" class="btn-solid theme-success answer-form-submit">Ответить</button>
-            </form>
-        {% else %}
-            <p class="answer-form"><a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}">Войдите, чтобы ответить</a></p>
-        {% endif %}
-    </div>
 </div>
+
+{{ realtime_config|json_script:"question-realtime-config" }}
+
+<script src="https://unpkg.com/centrifuge@5.8.0/dist/centrifuge.js" defer></script>
+<script src="{% static 'js/realtime.js' %}" defer></script>
 {% endblock %}

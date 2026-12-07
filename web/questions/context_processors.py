@@ -1,10 +1,8 @@
-from core.models import Profile
-
-from .models import Tag
+from .sidebar import get_best_users, get_popular_tags
 
 
 def sidebar(request):
     return {
-        "popular_tags": Tag.objects.popular()[:20],
-        "best_users": Profile.objects.by_rating().values_list("user__username", flat=True)[:10],
+        "popular_tags": get_popular_tags(),
+        "best_users": get_best_users(),
     }

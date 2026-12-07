@@ -2,8 +2,37 @@
 <header class="header">
     <div class="header-row">
         <a href="{% url 'questions:index' %}" class="header-logo">AskAskTask</a>
-        <input type="search" class="search" placeholder="Поиск...">
-        <button type="button" class="btn-solid theme-success" disabled>Искать</button>
+        <form
+            id="header-search"
+            class="header-search"
+            role="search"
+            method="get"
+            action="{% url 'questions:search_suggestions' %}"
+        >
+            <input
+                id="header-search-input"
+                type="search"
+                name="q"
+                class="search"
+                placeholder="Поиск вопросов..."
+                maxlength="200"
+                autocomplete="off"
+                aria-label="Поиск вопросов"
+                aria-controls="search-results"
+            >
+
+            <button
+                type="submit"
+                class="btn-solid theme-success search-submit"
+            >
+                Искать
+            </button>
+
+            <div id="search-results" class="search-results" hidden>
+                <p id="search-status" class="search-status" role="status"></p>
+                <ul id="search-results-list" class="search-results-list"></ul>
+            </div>
+        </form>
         {% if request.user.is_authenticated %}
         <div class="user-header user-header-auth">
             {% with avatar=request.user.profile.avatar %}
